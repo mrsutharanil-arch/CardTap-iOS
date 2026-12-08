@@ -1,0 +1,17 @@
+name: BillContactScanner
+options:
+  bundleIdPrefix: com.atexh
+  deploymentTarget:
+    iOS: "16.0"
+targets:
+  BillContactScanner:
+    type: application
+    platform: iOS
+    sources:
+      - path: BillContactScanner
+    settings:
+      base:
+        INFOPLIST_FILE: BillContactScanner/Info.plist
+        GENERATE_INFOPLIST_FILE: NO
+        PRODUCT_BUNDLE_IDENTIFIER: com.atexh.billcontactscanner
+        SWIFT_VERSION: "5.0"

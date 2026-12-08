@@ -1,0 +1,320 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {
+	};
+	objectVersion = 56;
+	objects = {
+
+/* Begin PBXBuildFile section */
+		C10000000000000000000002 /* BillContactScannerApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000000000000000000002 /* BillContactScannerApp.swift */; };
+		C10000000000000000000003 /* ExtractedContactModels.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000000000000000000003 /* ExtractedContactModels.swift */; };
+		C10000000000000000000004 /* PermissionManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000000000000000000004 /* PermissionManager.swift */; };
+		C10000000000000000000005 /* ContactsService.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000000000000000000005 /* ContactsService.swift */; };
+		C10000000000000000000006 /* DocumentTextExtractor.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000000000000000000006 /* DocumentTextExtractor.swift */; };
+		C10000000000000000000007 /* SmartContactParser.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000000000000000000007 /* SmartContactParser.swift */; };
+		C10000000000000000000008 /* ScanHistoryStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000000000000000000008 /* ScanHistoryStore.swift */; };
+		C10000000000000000000009 /* HomeScannerView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000000000000000000009 /* HomeScannerView.swift */; };
+		C1000000000000000000000A /* CameraQuickCaptureView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B1000000000000000000000A /* CameraQuickCaptureView.swift */; };
+		C1000000000000000000000B /* DocumentCameraRepresentable.swift in Sources */ = {isa = PBXBuildFile; fileRef = B1000000000000000000000B /* DocumentCameraRepresentable.swift */; };
+		C1000000000000000000000C /* SuggestionReviewSheet.swift in Sources */ = {isa = PBXBuildFile; fileRef = B1000000000000000000000C /* SuggestionReviewSheet.swift */; };
+		C1000000000000000000000D /* ContactsBrowserView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B1000000000000000000000D /* ContactsBrowserView.swift */; };
+		C1000000000000000000000E /* PermissionSetupView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B1000000000000000000000E /* PermissionSetupView.swift */; };
+		C1000000000000000000000F /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = B1000000000000000000000F /* Assets.xcassets */; };
+		C10000000000000000000011 /* WhatsAppService.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000000000000000000011 /* WhatsAppService.swift */; };
+/* End PBXBuildFile section */
+
+/* Begin PBXFileReference section */
+		B10000000000000000000001 /* BillContactScanner.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = BillContactScanner.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		B10000000000000000000002 /* BillContactScannerApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BillContactScannerApp.swift; sourceTree = "<group>"; };
+		B10000000000000000000003 /* ExtractedContactModels.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ExtractedContactModels.swift; sourceTree = "<group>"; };
+		B10000000000000000000004 /* PermissionManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PermissionManager.swift; sourceTree = "<group>"; };
+		B10000000000000000000005 /* ContactsService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ContactsService.swift; sourceTree = "<group>"; };
+		B10000000000000000000006 /* DocumentTextExtractor.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DocumentTextExtractor.swift; sourceTree = "<group>"; };
+		B10000000000000000000007 /* SmartContactParser.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SmartContactParser.swift; sourceTree = "<group>"; };
+		B10000000000000000000008 /* ScanHistoryStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ScanHistoryStore.swift; sourceTree = "<group>"; };
+		B10000000000000000000009 /* HomeScannerView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HomeScannerView.swift; sourceTree = "<group>"; };
+		B1000000000000000000000A /* CameraQuickCaptureView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CameraQuickCaptureView.swift; sourceTree = "<group>"; };
+		B1000000000000000000000B /* DocumentCameraRepresentable.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DocumentCameraRepresentable.swift; sourceTree = "<group>"; };
+		B1000000000000000000000C /* SuggestionReviewSheet.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SuggestionReviewSheet.swift; sourceTree = "<group>"; };
+		B1000000000000000000000D /* ContactsBrowserView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ContactsBrowserView.swift; sourceTree = "<group>"; };
+		B1000000000000000000000E /* PermissionSetupView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PermissionSetupView.swift; sourceTree = "<group>"; };
+		B1000000000000000000000F /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
+		B10000000000000000000010 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
+		B10000000000000000000011 /* WhatsAppService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WhatsAppService.swift; sourceTree = "<group>"; };
+/* End PBXFileReference section */
+
+/* Begin PBXFrameworksBuildPhase section */
+		A10000000000000000000031 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXFrameworksBuildPhase section */
+
+/* Begin PBXGroup section */
+		A10000000000000000000002 = {
+			isa = PBXGroup;
+			children = (
+				A10000000000000000000004 /* BillContactScanner */,
+				A10000000000000000000003 /* Products */,
+			);
+			sourceTree = "<group>";
+		};
+		A10000000000000000000003 /* Products */ = {
+			isa = PBXGroup;
+			children = (
+				B10000000000000000000001 /* BillContactScanner.app */,
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+		A10000000000000000000004 /* BillContactScanner */ = {
+			isa = PBXGroup;
+			children = (
+				B10000000000000000000002 /* BillContactScannerApp.swift */,
+				A10000000000000000000005 /* Models */,
+				A10000000000000000000006 /* Services */,
+				A10000000000000000000007 /* Views */,
+				B1000000000000000000000F /* Assets.xcassets */,
+				B10000000000000000000010 /* Info.plist */,
+			);
+			path = BillContactScanner;
+			sourceTree = "<group>";
+		};
+		A10000000000000000000005 /* Models */ = {
+			isa = PBXGroup;
+			children = (
+				B10000000000000000000003 /* ExtractedContactModels.swift */,
+			);
+			path = Models;
+			sourceTree = "<group>";
+		};
+		A10000000000000000000006 /* Services */ = {
+			isa = PBXGroup;
+			children = (
+				B10000000000000000000004 /* PermissionManager.swift */,
+				B10000000000000000000005 /* ContactsService.swift */,
+				B10000000000000000000006 /* DocumentTextExtractor.swift */,
+				B10000000000000000000007 /* SmartContactParser.swift */,
+				B10000000000000000000008 /* ScanHistoryStore.swift */,
+				B10000000000000000000011 /* WhatsAppService.swift */,
+			);
+			path = Services;
+			sourceTree = "<group>";
+		};
+		A10000000000000000000007 /* Views */ = {
+			isa = PBXGroup;
+			children = (
+				B10000000000000000000009 /* HomeScannerView.swift */,
+				B1000000000000000000000A /* CameraQuickCaptureView.swift */,
+				B1000000000000000000000B /* DocumentCameraRepresentable.swift */,
+				B1000000000000000000000C /* SuggestionReviewSheet.swift */,
+				B1000000000000000000000D /* ContactsBrowserView.swift */,
+				B1000000000000000000000E /* PermissionSetupView.swift */,
+			);
+			path = Views;
+			sourceTree = "<group>";
+		};
+/* End PBXGroup section */
+
+/* Begin PBXNativeTarget section */
+		A10000000000000000000010 /* BillContactScanner */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = A10000000000000000000021 /* Build configuration list for PBXNativeTarget "BillContactScanner" */;
+			buildPhases = (
+				A10000000000000000000030 /* Sources */,
+				A10000000000000000000031 /* Frameworks */,
+				A10000000000000000000032 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = BillContactScanner;
+			productName = BillContactScanner;
+			productReference = B10000000000000000000001 /* BillContactScanner.app */;
+			productType = "com.apple.product-type.application";
+		};
+/* End PBXNativeTarget section */
+
+/* Begin PBXProject section */
+		A10000000000000000000001 /* Project object */ = {
+			isa = PBXProject;
+			attributes = {
+				BuildIndependentTargetsInParallel = 1;
+				LastSwiftUpdateCheck = 1540;
+				LastUpgradeCheck = 1540;
+				TargetAttributes = {
+					A10000000000000000000010 = {
+						CreatedOnToolsVersion = 15.4;
+					};
+				};
+			};
+			buildConfigurationList = A10000000000000000000020 /* Build configuration list for PBXProject "BillContactScanner" */;
+			compatibilityVersion = "Xcode 14.0";
+			developmentRegion = en;
+			hasScannedForEncodings = 0;
+			knownRegions = (
+				en,
+				Base,
+			);
+			mainGroup = A10000000000000000000002;
+			productRefGroup = A10000000000000000000003 /* Products */;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (
+				A10000000000000000000010 /* BillContactScanner */,
+			);
+		};
+/* End PBXProject section */
+
+/* Begin PBXResourcesBuildPhase section */
+		A10000000000000000000032 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				C1000000000000000000000F /* Assets.xcassets in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXResourcesBuildPhase section */
+
+/* Begin PBXSourcesBuildPhase section */
+		A10000000000000000000030 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				C10000000000000000000002 /* BillContactScannerApp.swift in Sources */,
+				C10000000000000000000003 /* ExtractedContactModels.swift in Sources */,
+				C10000000000000000000004 /* PermissionManager.swift in Sources */,
+				C10000000000000000000005 /* ContactsService.swift in Sources */,
+				C10000000000000000000006 /* DocumentTextExtractor.swift in Sources */,
+				C10000000000000000000007 /* SmartContactParser.swift in Sources */,
+				C10000000000000000000008 /* ScanHistoryStore.swift in Sources */,
+				C10000000000000000000009 /* HomeScannerView.swift in Sources */,
+				C1000000000000000000000A /* CameraQuickCaptureView.swift in Sources */,
+				C1000000000000000000000B /* DocumentCameraRepresentable.swift in Sources */,
+				C1000000000000000000000C /* SuggestionReviewSheet.swift in Sources */,
+				C1000000000000000000000D /* ContactsBrowserView.swift in Sources */,
+				C1000000000000000000000E /* PermissionSetupView.swift in Sources */,
+				C10000000000000000000011 /* WhatsAppService.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXSourcesBuildPhase section */
+
+/* Begin XCBuildConfiguration section */
+		A10000000000000000000022 /* Debug */ = {
+			isa = PBXBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				ASSETCATALOG_COMPILER_GENERATE_SWIFT_ASSET_SYMBOL_EXTENSIONS = YES;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				COPY_PHASE_STRIP = NO;
+				DEBUG_INFORMATION_FORMAT = dwarf;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				ENABLE_TESTABILITY = YES;
+				GCC_DYNAMIC_NO_PIC = NO;
+				GCC_OPTIMIZATION_LEVEL = 0;
+				IPHONEOS_DEPLOYMENT_TARGET = 16.0;
+				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
+				ONLY_ACTIVE_ARCH = YES;
+				SDKROOT = iphoneos;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = "DEBUG $(inherited)";
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+			};
+			name = Debug;
+		};
+		A10000000000000000000023 /* Release */ = {
+			isa = PBXBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				ASSETCATALOG_COMPILER_GENERATE_SWIFT_ASSET_SYMBOL_EXTENSIONS = YES;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				COPY_PHASE_STRIP = NO;
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				ENABLE_NS_ASSERTIONS = NO;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 16.0;
+				SDKROOT = iphoneos;
+				SWIFT_COMPILATION_MODE = wholemodule;
+				VALIDATE_PRODUCT = YES;
+			};
+			name = Release;
+		};
+		A10000000000000000000024 /* Debug */ = {
+			isa = PBXBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = BillContactScanner/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.atexh.billcontactscanner;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Debug;
+		};
+		A10000000000000000000025 /* Release */ = {
+			isa = PBXBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = BillContactScanner/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.atexh.billcontactscanner;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Release;
+		};
+/* End XCBuildConfiguration section */
+
+/* Begin XCConfigurationList section */
+		A10000000000000000000020 /* Build configuration list for PBXProject "BillContactScanner" */ = {
+			isa = PBXConfigurationList;
+			buildConfigurations = (
+				A10000000000000000000022 /* Debug */,
+				A10000000000000000000023 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		A10000000000000000000021 /* Build configuration list for PBXNativeTarget "BillContactScanner" */ = {
+			isa = PBXConfigurationList;
+			buildConfigurations = (
+				A10000000000000000000024 /* Debug */,
+				A10000000000000000000025 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+/* End XCConfigurationList section */
+	};
+	rootObject = A10000000000000000000001 /* Project object */;
+}

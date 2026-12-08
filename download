@@ -1,0 +1,15 @@
+# Xcode & macOS
+.DS_Store
+build/
+DerivedData/
+*.ipa
+*.dSYM.zip
+*.dSYM
+Payload/
+
+# User-specific Xcode state (keep xcshareddata/xcschemes tracked)
+xcuserdata/
+*.xcuserstate
+*.xcscmblueprint
+*.xccheckout
+*.moved-aside
