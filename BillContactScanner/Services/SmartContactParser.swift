@@ -204,13 +204,13 @@ final class SmartContactParser {
         for (index, line) in lines.enumerated() {
             let nextLine = index + 1 < lines.count ? lines[index + 1] : nil
 
-            if let value = extractValue(in: line, nextLine: nextLine, matchingLabels: partyLabels) {
+            if let value = extractValue(in: line, nextLine: nextLine, matchingLabels: Self.partyLabels) {
                 found.append(FieldSuggestion(category: .partyName, value: value, confidence: 0.94, sourceLine: line))
             }
-            if let value = extractValue(in: line, nextLine: nextLine, matchingLabels: contactLabels) {
+            if let value = extractValue(in: line, nextLine: nextLine, matchingLabels: Self.contactLabels) {
                 found.append(FieldSuggestion(category: .contactName, value: value, confidence: 0.90, sourceLine: line))
             }
-            if let value = extractValue(in: line, nextLine: nextLine, matchingLabels: addressLabels, stripTrailingContactTokens: false) {
+            if let value = extractValue(in: line, nextLine: nextLine, matchingLabels: Self.addressLabels, stripTrailingContactTokens: false) {
                 let mergedAddress = mergeAddressContinuation(initial: value, lines: lines, startingAfter: index)
                 found.append(FieldSuggestion(category: .address, value: mergedAddress, confidence: 0.91, sourceLine: line))
             }
@@ -283,14 +283,14 @@ final class SmartContactParser {
             guard !looksLikeURL(cleaned) else { continue }
 
             let lower = cleaned.lowercased()
-            let hasBusinessWord = partySuffixKeywords.contains { lower.contains($0) }
-            let isRoleLine = businessCardRoleKeywords.contains { lower == $0 || lower.contains($0) }
+            let hasBusinessWord = Self.partySuffixKeywords.contains { lower.contains($0) }
+            let isRoleLine = Self.businessCardRoleKeywords.contains { lower == $0 || lower.contains($0) }
 
             // On business cards, the line right above a role/designation (e.g., "Director", "Proprietor") is usually the Contact Name.
             if isRoleLine && index > 0 {
                 let prevCleaned = cleanCapturedEntity(lines[index - 1].text)
                 let prevLower = prevCleaned.lowercased()
-                let prevIsCompany = partySuffixKeywords.contains { prevLower.contains($0) }
+                let prevIsCompany = Self.partySuffixKeywords.contains { prevLower.contains($0) }
                 if prevCleaned.count >= 3 && !prevIsCompany && !looksLikeContactOrNumericOnly(prevCleaned) && !isNoiseLine(prevCleaned) {
                     found.append(FieldSuggestion(category: .contactName, value: prevCleaned, confidence: 0.92, sourceLine: lines[index - 1].text))
                 }
@@ -437,7 +437,7 @@ final class SmartContactParser {
 
     private func isNoiseLine(_ line: String) -> Bool {
         let lower = line.lowercased()
-        return noiseLineKeywords.contains { lower == $0 || lower.hasPrefix($0 + ":") || lower.hasPrefix($0 + " ") }
+        return Self.noiseLineKeywords.contains { lower == $0 || lower.hasPrefix($0 + ":") || lower.hasPrefix($0 + " ") }
     }
 
     private func looksLikeURL(_ line: String) -> Bool {

@@ -110,6 +110,7 @@ final class PermissionManager: ObservableObject {
         case .notDetermined: return .notDetermined
         case .authorized: return .granted
         case .denied, .restricted: return .denied
+        case .limited: return .limited
         @unknown default: return .denied
         }
     }
