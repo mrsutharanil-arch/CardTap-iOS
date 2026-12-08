@@ -297,7 +297,7 @@
 
 /* Begin XCConfigurationList section */
 		A10000000000000000000020 /* Build configuration list for PBXProject "BillContactScanner" */ = {
-			isa = PBXConfigurationList;
+			isa = XCConfigurationList;
 			buildConfigurations = (
 				A10000000000000000000022 /* Debug */,
 				A10000000000000000000023 /* Release */,
@@ -306,7 +306,7 @@
 			defaultConfigurationName = Release;
 		};
 		A10000000000000000000021 /* Build configuration list for PBXNativeTarget "BillContactScanner" */ = {
-			isa = PBXConfigurationList;
+			isa = XCConfigurationList;
 			buildConfigurations = (
 				A10000000000000000000024 /* Debug */,
 				A10000000000000000000025 /* Release */,
