@@ -12,6 +12,8 @@ jobs:
   build-ios:
     runs-on: macos-15
     timeout-minutes: 30
+    env:
+      PATH: /usr/bin:/bin:/usr/sbin:/sbin:/opt/homebrew/bin
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
