@@ -5,10 +5,12 @@ import UIKit
 struct HomeScannerView: View {
     @EnvironmentObject private var permissionManager: PermissionManager
     @EnvironmentObject private var historyStore: ScanHistoryStore
+    @EnvironmentObject private var geminiConfig: GeminiConfigStore
 
     @State private var showQuickCamera = false
     @State private var showDocumentScanner = false
     @State private var showPermissionSheet = false
+    @State private var showGeminiSetup = false
     @State private var showContactsBrowser = false
     @State private var selectedPhotoItem: PhotosPickerItem?
 
@@ -18,12 +20,14 @@ struct HomeScannerView: View {
 
     private let textExtractor = DocumentTextExtractor()
     private let parser = SmartContactParser()
+    private let geminiService = GeminiContactService()
 
     var body: some View {
         NavigationStack {
             ScrollView {
                 VStack(spacing: 18) {
                     permissionStatusBanner
+                    geminiSetupBanner
                     scanActionCards
                     quickToolsRow
                     recentHistorySection
@@ -34,10 +38,20 @@ struct HomeScannerView: View {
             .navigationTitle("CardTap")
             .toolbar {
                 ToolbarItem(placement: .topBarTrailing) {
-                    Button {
-                        showContactsBrowser = true
-                    } label: {
-                        Label("Contacts", systemImage: "person.2.fill")
+                    HStack(spacing: 12) {
+                        Button {
+                            showGeminiSetup = true
+                        } label: {
+                            Image(systemName: geminiConfig.isConfiguredAndReady ? "sparkles" : "sparkle")
+                                .foregroundColor(geminiConfig.isConfiguredAndReady ? .indigo : .orange)
+                        }
+                        .accessibilityLabel("Google Gemini AI Setup")
+
+                        Button {
+                            showContactsBrowser = true
+                        } label: {
+                            Label("Contacts", systemImage: "person.2.fill")
+                        }
                     }
                 }
                 ToolbarItem(placement: .topBarLeading) {
@@ -77,6 +91,9 @@ struct HomeScannerView: View {
             .sheet(isPresented: $showPermissionSheet) {
                 PermissionSetupView()
             }
+            .sheet(isPresented: $showGeminiSetup) {
+                GeminiSetupView()
+            }
             .sheet(isPresented: $showContactsBrowser) {
                 ContactsBrowserView()
             }
@@ -99,7 +116,9 @@ struct HomeScannerView: View {
                         VStack(spacing: 12) {
                             ProgressView()
                                 .scaleEffect(1.2)
-                            Text("Finding Party Name, Number, Email & Address...")
+                            Text(geminiConfig.isConfiguredAndReady
+                                 ? "Gemini AI is finding all contacts, numbers, emails & relative addresses..."
+                                 : "Finding Person Name, Company, Numbers, Email & Address...")
                                 .font(.subheadline.weight(.medium))
                                 .multilineTextAlignment(.center)
                         }
@@ -147,6 +166,51 @@ struct HomeScannerView: View {
                 Text(allPermissionsReady ? "Ready" : "Enable")
                     .font(.caption.weight(.bold))
                     .foregroundColor(allPermissionsReady ? .green : .orange)
+            }
+            .padding(12)
+            .background(Color(.secondarySystemGroupedBackground), in: RoundedRectangle(cornerRadius: 14))
+        }
+        .buttonStyle(.plain)
+    }
+
+    private var geminiSetupBanner: some View {
+        Button {
+            showGeminiSetup = true
+        } label: {
+            HStack(spacing: 12) {
+                Image(systemName: "sparkles")
+                    .font(.subheadline.weight(.semibold))
+                    .foregroundColor(.white)
+                    .frame(width: 34, height: 34)
+                    .background(
+                        LinearGradient(
+                            colors: geminiConfig.isConfiguredAndReady ? [.indigo, .purple] : [.orange, .pink],
+                            startPoint: .topLeading,
+                            endPoint: .bottomTrailing
+                        ),
+                        in: RoundedRectangle(cornerRadius: 10)
+                    )
+
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(geminiConfig.isConfiguredAndReady ? "Google Gemini AI Connected" : "Attach Google Gemini AI")
+                        .font(.subheadline.weight(.semibold))
+                        .foregroundColor(.primary)
+                    Text(geminiConfig.isConfiguredAndReady
+                         ? "Model: \(geminiConfig.selectedModel) • Auto-finds all contacts & filters non-contact numbers"
+                         : "Step-by-step setup to auto-find person names, companies & relative addresses")
+                        .font(.caption)
+                        .foregroundColor(.secondary)
+                        .lineLimit(1)
+                }
+
+                Spacer()
+
+                Text(geminiConfig.isConfiguredAndReady ? "Active" : "Setup")
+                    .font(.caption.weight(.bold))
+                    .foregroundColor(geminiConfig.isConfiguredAndReady ? .green : .indigo)
+                    .padding(.horizontal, 10)
+                    .padding(.vertical, 5)
+                    .background((geminiConfig.isConfiguredAndReady ? Color.green : Color.indigo).opacity(0.12), in: Capsule())
             }
             .padding(12)
             .background(Color(.secondarySystemGroupedBackground), in: RoundedRectangle(cornerRadius: 14))
@@ -411,7 +475,45 @@ struct HomeScannerView: View {
         defer { isProcessingOCR = false }
 
         do {
-            let recognizedLines = try await textExtractor.extractTextLines(from: images)
+            let recognizedLines: [RecognizedTextLine]
+            do {
+                recognizedLines = try await textExtractor.extractTextLines(from: images)
+            } catch DocumentTextExtractorError.noTextDetected
+                where geminiConfig.isConfiguredAndReady && geminiConfig.sendImageToGemini {
+                recognizedLines = []
+            }
+
+            if geminiConfig.isConfiguredAndReady {
+                do {
+                    let aiResult = try await geminiService.extractContacts(
+                        images: images,
+                        recognizedLines: recognizedLines,
+                        apiKey: geminiConfig.trimmedAPIKey,
+                        model: geminiConfig.selectedModel,
+                        sendImages: geminiConfig.sendImageToGemini
+                    )
+                    activeScanResult = aiResult
+                    return
+                } catch {
+                    if recognizedLines.isEmpty {
+                        alertMessage = error.localizedDescription
+                        return
+                    }
+                    let offline = parser.parse(recognizedLines: recognizedLines)
+                    activeScanResult = ScannedDocumentResult(
+                        rawText: offline.rawText,
+                        lines: offline.lines,
+                        suggestions: offline.suggestions,
+                        initialDraft: offline.initialDraft,
+                        detectedContacts: offline.detectedContacts,
+                        ignoredNumbers: offline.ignoredNumbers,
+                        extractionEngine: .offlineParser(fallbackReason: error.localizedDescription),
+                        documentSummary: offline.documentSummary
+                    )
+                    return
+                }
+            }
+
             let parsed = parser.parse(recognizedLines: recognizedLines)
             activeScanResult = parsed
         } catch {

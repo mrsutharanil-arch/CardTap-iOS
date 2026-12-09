@@ -3,6 +3,9 @@ import SwiftUI
 struct PermissionSetupView: View {
     @Environment(\.dismiss) private var dismiss
     @EnvironmentObject private var permissionManager: PermissionManager
+    @EnvironmentObject private var geminiConfig: GeminiConfigStore
+
+    @State private var showGeminiSetup = false
 
     var body: some View {
         NavigationStack {
@@ -30,7 +33,44 @@ struct PermissionSetupView: View {
                 } header: {
                     Text("Required Permissions")
                 } footer: {
-                    Text("All OCR text recognition happens 100% offline on your iPhone. No document data is uploaded to any server.")
+                    Text("On-device OCR always runs privately on your iPhone. When Google Gemini AI is attached, scans use your own Gemini API key for enhanced multi-contact detection.")
+                }
+
+                Section {
+                    Button {
+                        showGeminiSetup = true
+                    } label: {
+                        HStack(spacing: 12) {
+                            Image(systemName: "sparkles")
+                                .font(.title3)
+                                .foregroundColor(.white)
+                                .frame(width: 40, height: 40)
+                                .background(Color.indigo, in: RoundedRectangle(cornerRadius: 10))
+
+                            VStack(alignment: .leading, spacing: 3) {
+                                Text("Google Gemini AI Setup")
+                                    .font(.headline)
+                                    .foregroundColor(.primary)
+                                Text(geminiConfig.isConfiguredAndReady
+                                     ? "Connected (\(geminiConfig.selectedModel))"
+                                     : "Step-by-step guide to attach your Gemini API key")
+                                    .font(.caption)
+                                    .foregroundColor(.secondary)
+                            }
+
+                            Spacer()
+
+                            Text(geminiConfig.isConfiguredAndReady ? "Active" : "Setup")
+                                .font(.caption.weight(.semibold))
+                                .foregroundColor(geminiConfig.isConfiguredAndReady ? .green : .indigo)
+                                .padding(.horizontal, 10)
+                                .padding(.vertical, 5)
+                                .background((geminiConfig.isConfiguredAndReady ? Color.green : Color.indigo).opacity(0.14), in: Capsule())
+                        }
+                        .padding(.vertical, 4)
+                    }
+                } header: {
+                    Text("AI Extraction")
                 }
 
                 Section {
@@ -61,6 +101,9 @@ struct PermissionSetupView: View {
             }
             .onAppear {
                 permissionManager.refreshStatuses()
+            }
+            .sheet(isPresented: $showGeminiSetup) {
+                GeminiSetupView()
             }
         }
     }

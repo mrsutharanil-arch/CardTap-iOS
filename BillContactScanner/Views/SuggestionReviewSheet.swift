@@ -7,14 +7,21 @@ struct SuggestionReviewSheet: View {
 
     @Environment(\.dismiss) private var dismiss
     @EnvironmentObject private var permissionManager: PermissionManager
+    @EnvironmentObject private var geminiConfig: GeminiConfigStore
 
+    @State private var contacts: [DetectedContactCandidate]
+    @State private var selectedContactIndex: Int = 0
     @State private var draft: ContactDraft
     @State private var existingMatches: [ExistingContactMatch] = []
     @State private var selectedMergeTargetId: String?
     @State private var isSaving = false
+    @State private var isSavingAll = false
     @State private var saveError: String?
     @State private var showSuccessBanner = false
+    @State private var successBannerDetail = ""
     @State private var showRawLines = false
+    @State private var showIgnoredNumbers = false
+    @State private var showGeminiSetup = false
     @State private var linePendingAssignment: String?
     @State private var whatsAppComposerPhone: String?
     @State private var whatsAppDraftText = ""
@@ -25,7 +32,8 @@ struct SuggestionReviewSheet: View {
     init(result: ScannedDocumentResult, onSaved: @escaping (SavedScanRecord) -> Void) {
         self.result = result
         self.onSaved = onSaved
-        _draft = State(initialValue: result.initialDraft)
+        _contacts = State(initialValue: result.detectedContacts)
+        _draft = State(initialValue: result.detectedContacts.first?.draft ?? result.initialDraft)
     }
 
     var body: some View {
@@ -40,7 +48,7 @@ struct SuggestionReviewSheet: View {
                             VStack(alignment: .leading, spacing: 2) {
                                 Text("Saved to iPhone Contacts")
                                     .font(.headline)
-                                Text(draft.displayPreviewName)
+                                Text(successBannerDetail.isEmpty ? draft.displayPreviewName : successBannerDetail)
                                     .font(.subheadline)
                                     .foregroundColor(.secondary)
                             }
@@ -48,6 +56,8 @@ struct SuggestionReviewSheet: View {
                         .padding(.vertical, 4)
                     }
                 }
+
+                detectedContactsListSection
 
                 if !existingMatches.isEmpty {
                     existingMatchSection
@@ -62,9 +72,10 @@ struct SuggestionReviewSheet: View {
                 phonesSection
                 emailsSection
                 addressSection
+                ignoredNumbersSection
                 rawTextLinesSection
             }
-            .navigationTitle("Auto-Selected Contact")
+            .navigationTitle(contacts.count > 1 ? "Found \(contacts.count) Contacts" : "Auto-Selected Contact")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
@@ -131,10 +142,156 @@ struct SuggestionReviewSheet: View {
             )) {
                 whatsAppComposerSheet
             }
+            .sheet(isPresented: $showGeminiSetup) {
+                GeminiSetupView()
+            }
         }
     }
 
     // MARK: - Sections
+
+    private var detectedContactsListSection: some View {
+        Section {
+            VStack(alignment: .leading, spacing: 8) {
+                HStack(spacing: 8) {
+                    Image(systemName: result.extractionEngine.isGemini ? "sparkles" : "doc.text.viewfinder")
+                        .foregroundColor(result.extractionEngine.isGemini ? .indigo : .blue)
+                    Text(result.extractionEngine.badgeTitle)
+                        .font(.caption.weight(.bold))
+                        .foregroundColor(result.extractionEngine.isGemini ? .indigo : .blue)
+                        .padding(.horizontal, 8)
+                        .padding(.vertical, 3)
+                        .background((result.extractionEngine.isGemini ? Color.indigo : Color.blue).opacity(0.12), in: Capsule())
+
+                    Spacer()
+
+                    if !geminiConfig.isConfiguredAndReady {
+                        Button("Attach Gemini AI") {
+                            showGeminiSetup = true
+                        }
+                        .font(.caption.weight(.semibold))
+                    }
+                }
+
+                if !result.documentSummary.isEmpty {
+                    Text(result.documentSummary)
+                        .font(.caption)
+                        .foregroundColor(.secondary)
+                }
+
+                if let fallbackReason = result.extractionEngine.fallbackReason {
+                    Text("Gemini AI fallback: \(fallbackReason)")
+                        .font(.caption2)
+                        .foregroundColor(.orange)
+                }
+            }
+            .padding(.vertical, 2)
+
+            if contacts.isEmpty {
+                Text("No complete contact detected yet. Enter details below or tap a scanned line.")
+                    .font(.caption)
+                    .foregroundColor(.secondary)
+            } else {
+                ForEach(Array(contacts.enumerated()), id: \.element.id) { index, candidate in
+                    let isActive = index == selectedContactIndex
+                    let displayDraft = isActive ? draft : candidate.draft
+                    Button {
+                        selectContact(at: index)
+                    } label: {
+                        HStack(alignment: .top, spacing: 10) {
+                            Text("\(index + 1)")
+                                .font(.caption.weight(.bold))
+                                .foregroundColor(.white)
+                                .frame(width: 24, height: 24)
+                                .background(isActive ? Color.indigo : Color.secondary.opacity(0.6), in: Circle())
+
+                            VStack(alignment: .leading, spacing: 3) {
+                                HStack(spacing: 6) {
+                                    Text(displayDraft.contactName.isEmpty ? (displayDraft.partyName.isEmpty ? "Contact #\(index + 1)" : displayDraft.partyName) : displayDraft.contactName)
+                                        .font(.subheadline.weight(.semibold))
+                                        .foregroundColor(.primary)
+
+                                    if !candidate.role.isEmpty {
+                                        Text(candidate.role)
+                                            .font(.caption2.weight(.medium))
+                                            .foregroundColor(.indigo)
+                                            .padding(.horizontal, 6)
+                                            .padding(.vertical, 2)
+                                            .background(Color.indigo.opacity(0.12), in: Capsule())
+                                    }
+                                }
+
+                                if !displayDraft.partyName.isEmpty && !displayDraft.contactName.isEmpty {
+                                    Text(displayDraft.partyName)
+                                        .font(.caption.weight(.medium))
+                                        .foregroundColor(.secondary)
+                                }
+
+                                let phoneList = displayDraft.phones.filter(\.isSelected).map(\.value)
+                                if !phoneList.isEmpty {
+                                    Text(phoneList.joined(separator: " • "))
+                                        .font(.caption)
+                                        .foregroundColor(.green)
+                                }
+
+                                let emailList = displayDraft.emails.filter(\.isSelected).map(\.value)
+                                if !emailList.isEmpty {
+                                    Text(emailList.joined(separator: " • "))
+                                        .font(.caption)
+                                        .foregroundColor(.purple)
+                                }
+
+                                if !displayDraft.address.isEmpty {
+                                    Text(displayDraft.address)
+                                        .font(.caption2)
+                                        .foregroundColor(.orange)
+                                        .lineLimit(2)
+                                }
+                            }
+
+                            Spacer()
+
+                            if candidate.isSaved {
+                                Image(systemName: "checkmark.seal.fill")
+                                    .foregroundColor(.green)
+                            } else if isActive {
+                                Text("Editing")
+                                    .font(.caption2.weight(.bold))
+                                    .foregroundColor(.indigo)
+                            }
+                        }
+                        .padding(.vertical, 4)
+                    }
+                    .buttonStyle(.plain)
+                }
+
+                let unsavedCount = contacts.filter { !$0.isSaved && $0.draft.hasMinimumSavableData }.count
+                if contacts.count > 1 && unsavedCount > 0 {
+                    Button {
+                        Task { await performSaveAll() }
+                    } label: {
+                        HStack {
+                            if isSavingAll {
+                                ProgressView()
+                            } else {
+                                Image(systemName: "person.2.badge.plus.fill")
+                            }
+                            Text(isSavingAll ? "Saving All Contacts..." : "Save All \(unsavedCount) Contacts to iPhone")
+                                .font(.subheadline.weight(.semibold))
+                        }
+                        .frame(maxWidth: .infinity, alignment: .center)
+                    }
+                    .disabled(isSaving || isSavingAll)
+                }
+            }
+        } header: {
+            Text("Found Contacts (\(contacts.count))")
+        } footer: {
+            if contacts.count > 1 {
+                Text("Tap any contact above to review/edit its fields below, or tap Save All to add every contact at once.")
+            }
+        }
+    }
 
     private var contactsPermissionPromptSection: some View {
         Section {
@@ -546,11 +703,45 @@ struct SuggestionReviewSheet: View {
 
     private var addressSection: some View {
         Section {
-            TextField("Address", text: $draft.address, axis: .vertical)
+            TextField("Relative Address", text: $draft.address, axis: .vertical)
                 .lineLimit(2...5)
                 .textContentType(.fullStreetAddress)
         } header: {
-            Text("Address")
+            Text("Relative Address")
+        }
+    }
+
+    @ViewBuilder
+    private var ignoredNumbersSection: some View {
+        if !result.ignoredNumbers.isEmpty {
+            Section {
+                DisclosureGroup("Ignored Non-Contact Numbers (\(result.ignoredNumbers.count))", isExpanded: $showIgnoredNumbers) {
+                    ForEach(result.ignoredNumbers) { item in
+                        HStack(alignment: .center, spacing: 10) {
+                            VStack(alignment: .leading, spacing: 2) {
+                                Text(item.value)
+                                    .font(.caption.weight(.semibold))
+                                    .foregroundColor(.primary)
+                                Text(item.reason)
+                                    .font(.caption2)
+                                    .foregroundColor(.orange)
+                            }
+
+                            Spacer()
+
+                            Button("Use as Phone") {
+                                addPhoneIfNew(item.value)
+                            }
+                            .font(.caption2.weight(.semibold))
+                            .buttonStyle(.bordered)
+                            .controlSize(.mini)
+                        }
+                        .padding(.vertical, 2)
+                    }
+                }
+            } footer: {
+                Text("Invoice numbers, GSTIN, bank accounts, pin codes, and IDs are automatically excluded from contact numbers.")
+            }
         }
     }
 
@@ -775,6 +966,20 @@ struct SuggestionReviewSheet: View {
         existingMatches = await contactsService.findMatchingContacts(for: draft)
     }
 
+    private func selectContact(at index: Int, clearBanner: Bool = true) {
+        guard contacts.indices.contains(index), index != selectedContactIndex else { return }
+        if contacts.indices.contains(selectedContactIndex) {
+            contacts[selectedContactIndex].draft = draft
+        }
+        selectedContactIndex = index
+        draft = contacts[index].draft
+        selectedMergeTargetId = nil
+        if clearBanner {
+            showSuccessBanner = false
+        }
+        Task { await refreshDuplicateCheck() }
+    }
+
     private func performSave(openWhatsAppPhone: String? = nil) async {
         isSaving = true
         defer { isSaving = false }
@@ -797,7 +1002,13 @@ struct SuggestionReviewSheet: View {
                 actionText = "Saved"
             }
 
+            if contacts.indices.contains(selectedContactIndex) {
+                contacts[selectedContactIndex].draft = draft
+                contacts[selectedContactIndex].isSaved = true
+            }
+
             UINotificationFeedbackGenerator().notificationOccurred(.success)
+            successBannerDetail = draft.displayPreviewName
             showSuccessBanner = true
 
             let record = SavedScanRecord(
@@ -810,11 +1021,63 @@ struct SuggestionReviewSheet: View {
             )
             onSaved(record)
 
-            try? await Task.sleep(nanoseconds: 700_000_000)
-            dismiss()
-            if let openWhatsAppPhone {
-                _ = WhatsAppService.openChat(phone: openWhatsAppPhone)
+            let hasUnsavedOthers = contacts.contains { !$0.isSaved && $0.draft.hasMinimumSavableData }
+            if !hasUnsavedOthers || openWhatsAppPhone != nil {
+                try? await Task.sleep(nanoseconds: 700_000_000)
+                dismiss()
+                if let openWhatsAppPhone {
+                    _ = WhatsAppService.openChat(phone: openWhatsAppPhone)
+                }
+            } else if let nextIndex = contacts.firstIndex(where: { !$0.isSaved && $0.draft.hasMinimumSavableData }) {
+                selectContact(at: nextIndex, clearBanner: false)
             }
+        } catch {
+            UINotificationFeedbackGenerator().notificationOccurred(.error)
+            saveError = error.localizedDescription
+        }
+    }
+
+    private func performSaveAll() async {
+        if contacts.indices.contains(selectedContactIndex) {
+            contacts[selectedContactIndex].draft = draft
+        }
+
+        isSavingAll = true
+        defer { isSavingAll = false }
+
+        if !permissionManager.contactsState.isUsable {
+            let granted = await permissionManager.requestContactsPermission()
+            if !granted {
+                saveError = ContactsServiceError.permissionDenied.localizedDescription
+                return
+            }
+        }
+
+        var savedCount = 0
+        do {
+            for index in contacts.indices {
+                guard !contacts[index].isSaved, contacts[index].draft.hasMinimumSavableData else { continue }
+                let itemDraft = contacts[index].draft
+                _ = try await contactsService.saveNewContact(draft: itemDraft)
+                contacts[index].isSaved = true
+                savedCount += 1
+
+                let record = SavedScanRecord(
+                    partyName: itemDraft.partyName,
+                    contactName: itemDraft.contactName,
+                    primaryPhone: itemDraft.phones.first(where: \.isSelected)?.value ?? "",
+                    primaryEmail: itemDraft.emails.first(where: \.isSelected)?.value ?? "",
+                    address: itemDraft.address,
+                    actionTaken: "Saved"
+                )
+                onSaved(record)
+            }
+
+            UINotificationFeedbackGenerator().notificationOccurred(.success)
+            successBannerDetail = "Saved \(savedCount) contacts"
+            showSuccessBanner = true
+            try? await Task.sleep(nanoseconds: 800_000_000)
+            dismiss()
         } catch {
             UINotificationFeedbackGenerator().notificationOccurred(.error)
             saveError = error.localizedDescription
