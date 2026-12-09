@@ -56,7 +56,7 @@ struct LabeledEntry: Identifiable, Hashable, Codable {
     }
 }
 
-struct ContactDraft: Codable, Equatable {
+struct ContactDraft: Codable, Equatable, Hashable {
     var partyName: String = ""
     var contactName: String = ""
     var phones: [LabeledEntry] = []
@@ -80,6 +80,86 @@ struct ContactDraft: Codable, Equatable {
     }
 }
 
+struct IgnoredNumberInfo: Identifiable, Hashable, Codable {
+    let id: UUID
+    let value: String
+    let reason: String
+    let sourceLine: String
+
+    init(id: UUID = UUID(), value: String, reason: String, sourceLine: String = "") {
+        self.id = id
+        self.value = value
+        self.reason = reason
+        self.sourceLine = sourceLine
+    }
+}
+
+struct DetectedContactCandidate: Identifiable, Hashable, Codable {
+    let id: UUID
+    var draft: ContactDraft
+    var role: String
+    var summary: String
+    var confidence: Double
+    var isSaved: Bool
+
+    init(
+        id: UUID = UUID(),
+        draft: ContactDraft,
+        role: String = "",
+        summary: String = "",
+        confidence: Double = 0.85,
+        isSaved: Bool = false
+    ) {
+        self.id = id
+        self.draft = draft
+        self.role = role
+        self.summary = summary
+        self.confidence = confidence
+        self.isSaved = isSaved
+    }
+
+    var primaryDisplayTitle: String {
+        let person = draft.contactName.trimmingCharacters(in: .whitespacesAndNewlines)
+        let party = draft.partyName.trimmingCharacters(in: .whitespacesAndNewlines)
+        if !person.isEmpty && !party.isEmpty {
+            return "\(person) • \(party)"
+        }
+        if !party.isEmpty { return party }
+        if !person.isEmpty { return person }
+        if let phone = draft.phones.first(where: \.isSelected)?.value, !phone.isEmpty {
+            return phone
+        }
+        if let email = draft.emails.first(where: \.isSelected)?.value, !email.isEmpty {
+            return email
+        }
+        return "Detected Contact"
+    }
+}
+
+enum ExtractionEngine: Equatable, Codable {
+    case geminiAI(model: String)
+    case offlineParser(fallbackReason: String?)
+
+    var badgeTitle: String {
+        switch self {
+        case .geminiAI:
+            return "Gemini AI"
+        case .offlineParser(let reason):
+            return reason == nil ? "Offline OCR" : "Offline Fallback"
+        }
+    }
+
+    var isGemini: Bool {
+        if case .geminiAI = self { return true }
+        return false
+    }
+
+    var fallbackReason: String? {
+        if case .offlineParser(let reason) = self { return reason }
+        return nil
+    }
+}
+
 struct ScannedDocumentResult: Identifiable {
     let id: UUID
     let scannedAt: Date
@@ -87,6 +167,10 @@ struct ScannedDocumentResult: Identifiable {
     let lines: [String]
     let suggestions: [FieldSuggestion]
     var initialDraft: ContactDraft
+    var detectedContacts: [DetectedContactCandidate]
+    let ignoredNumbers: [IgnoredNumberInfo]
+    let extractionEngine: ExtractionEngine
+    let documentSummary: String
 
     init(
         id: UUID = UUID(),
@@ -94,7 +178,11 @@ struct ScannedDocumentResult: Identifiable {
         rawText: String,
         lines: [String],
         suggestions: [FieldSuggestion],
-        initialDraft: ContactDraft
+        initialDraft: ContactDraft,
+        detectedContacts: [DetectedContactCandidate] = [],
+        ignoredNumbers: [IgnoredNumberInfo] = [],
+        extractionEngine: ExtractionEngine = .offlineParser(fallbackReason: nil),
+        documentSummary: String = ""
     ) {
         self.id = id
         self.scannedAt = scannedAt
@@ -102,6 +190,14 @@ struct ScannedDocumentResult: Identifiable {
         self.lines = lines
         self.suggestions = suggestions
         self.initialDraft = initialDraft
+        if detectedContacts.isEmpty && initialDraft.hasMinimumSavableData {
+            self.detectedContacts = [DetectedContactCandidate(draft: initialDraft)]
+        } else {
+            self.detectedContacts = detectedContacts
+        }
+        self.ignoredNumbers = ignoredNumbers
+        self.extractionEngine = extractionEngine
+        self.documentSummary = documentSummary
     }
 
     func suggestions(for category: SuggestionCategory) -> [FieldSuggestion] {
