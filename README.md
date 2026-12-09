@@ -4,6 +4,12 @@ Fast, offline SwiftUI iPhone application for scanning **any document or business
 
 ## Key Features
 
+- **Google Gemini AI Contact Extraction (Optional + Step-by-Step Setup)**:
+  - Attach your own Google Gemini API key directly in the app (**Google Gemini AI Setup** screen, stored securely in Apple Keychain).
+  - Automatically extracts **real Person Name** & **Company/Party Name** (fixing false matches on invoice headers like *Tax Invoice*, *Subject to*, etc.).
+  - Distinguishes **valid Contact Phone Numbers** from non-contact numbers (Invoice No, GSTIN, Bank A/C, Pin Code, Order ID, Barcode, Fax) and lists excluded numbers with reasons.
+  - Pairs each contact with its **Email Address** and **Relative Physical Address** (e.g., Seller address vs Buyer address).
+  - Shows **Total Contacts Found** count and an interactive list of all found contacts with **1-tap Save All** or individual review.
 - **Scan Any Document or Business Card**:
   - **Fast Camera Scan**: Custom `AVFoundation` live viewfinder with continuous autofocus, flashlight toggle, and instant capture.
   - **Auto-Crop Doc**: Built-in `VNDocumentCameraViewController` with perspective correction.
