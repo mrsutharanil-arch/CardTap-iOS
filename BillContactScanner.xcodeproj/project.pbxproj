@@ -22,6 +22,9 @@
 		C1000000000000000000000E /* PermissionSetupView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B1000000000000000000000E /* PermissionSetupView.swift */; };
 		C1000000000000000000000F /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = B1000000000000000000000F /* Assets.xcassets */; };
 		C10000000000000000000011 /* WhatsAppService.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000000000000000000011 /* WhatsAppService.swift */; };
+		C10000000000000000000012 /* GeminiConfigStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000000000000000000012 /* GeminiConfigStore.swift */; };
+		C10000000000000000000013 /* GeminiContactService.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000000000000000000013 /* GeminiContactService.swift */; };
+		C10000000000000000000014 /* GeminiSetupView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000000000000000000014 /* GeminiSetupView.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
@@ -42,6 +45,9 @@
 		B1000000000000000000000F /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
 		B10000000000000000000010 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
 		B10000000000000000000011 /* WhatsAppService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WhatsAppService.swift; sourceTree = "<group>"; };
+		B10000000000000000000012 /* GeminiConfigStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GeminiConfigStore.swift; sourceTree = "<group>"; };
+		B10000000000000000000013 /* GeminiContactService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GeminiContactService.swift; sourceTree = "<group>"; };
+		B10000000000000000000014 /* GeminiSetupView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GeminiSetupView.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -101,6 +107,8 @@
 				B10000000000000000000007 /* SmartContactParser.swift */,
 				B10000000000000000000008 /* ScanHistoryStore.swift */,
 				B10000000000000000000011 /* WhatsAppService.swift */,
+				B10000000000000000000012 /* GeminiConfigStore.swift */,
+				B10000000000000000000013 /* GeminiContactService.swift */,
 			);
 			path = Services;
 			sourceTree = "<group>";
@@ -114,6 +122,7 @@
 				B1000000000000000000000C /* SuggestionReviewSheet.swift */,
 				B1000000000000000000000D /* ContactsBrowserView.swift */,
 				B1000000000000000000000E /* PermissionSetupView.swift */,
+				B10000000000000000000014 /* GeminiSetupView.swift */,
 			);
 			path = Views;
 			sourceTree = "<group>";
@@ -201,6 +210,9 @@
 				C1000000000000000000000D /* ContactsBrowserView.swift in Sources */,
 				C1000000000000000000000E /* PermissionSetupView.swift in Sources */,
 				C10000000000000000000011 /* WhatsAppService.swift in Sources */,
+				C10000000000000000000012 /* GeminiConfigStore.swift in Sources */,
+				C10000000000000000000013 /* GeminiContactService.swift in Sources */,
+				C10000000000000000000014 /* GeminiSetupView.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
