@@ -232,17 +232,17 @@ final class GeminiContactService {
         Analyze the attached document image(s) and OCR text carefully, and extract EVERY real contact found.
 
         Rules you MUST follow strictly:
-        1. Find ALL distinct contacts in the document (e.g., on a business card: 1 contact; on an invoice/bill: extract both Seller/Company and Buyer/Party if their contact details exist; on a contact sheet/list: extract every contact).
+        1. Find ALL distinct contacts in the document (e.g., on a business card: 1 contact; on an invoice/bill: extract both Seller/Company and Buyer/Party if their contact details exist; on a co[...]
         2. Real Person Name vs Company Name:
-           - "companyName": The real business, firm, shop, or organization name (e.g., "Patel Textiles Pvt Ltd"). NEVER put document headers like "TAX INVOICE", "BILL OF SUPPLY", "ORIGINAL FOR RECIPIENT", "QUOTATION", "CASH MEMO", or taglines here. Leave "" if none.
-           - "personName": The real human person's full name (e.g., "Anil Suthar", "Ramesh Patel"). NEVER put job designations ("Director", "Proprietor", "Manager"), company names, or invoice terms here. Leave "" if none.
+           - "companyName": The real business, firm, shop, or organization name (e.g., "Patel Textiles Pvt Ltd"). NEVER put document headers like "TAX INVOICE", "BILL OF SUPPLY", "ORIGINAL FOR RE[...]
+           - "personName": The real human person's full name (e.g., "Anil Suthar", "Ramesh Patel"). NEVER put job designations ("Director", "Proprietor", "Manager"), company names, or invoice ter[...]
            - "role": The person's designation or party role in the document (e.g., "Director", "Proprietor", "Seller", "Buyer / Bill To"). Leave "" if unclear.
         3. Valid Contact Phone Numbers ONLY vs Ignored Numbers:
            - Put ONLY real callable/WhatsApp phone numbers (Mobile, WhatsApp, Office, Work, Home, Main) into each contact's "phones" array.
-           - NEVER include invoice numbers, bill numbers, order IDs, GSTIN, PAN, bank account numbers, IFSC codes, cheque numbers, HSN/SAC codes, barcodes, dates, amounts/prices, fax numbers, or standalone pin/postal codes as contact phone numbers.
-           - Instead, list ALL such non-contact numbers found in the document in "ignoredNumbers" with a clear short "reason" describing what each number is (e.g. "Invoice Number", "GSTIN / Tax ID", "Bank Account Number", "Pin Code", "Order ID", "Fax Number", "Amount").
+           - NEVER include invoice numbers, bill numbers, order IDs, GSTIN, PAN, bank account numbers, IFSC codes, cheque numbers, HSN/SAC codes, barcodes, dates, amounts/prices, fax numbers, or [...]
+           - Instead, list ALL such non-contact numbers found in the document in "ignoredNumbers" with a clear short "reason" describing what each number is (e.g. "Invoice Number", "GSTIN / Tax I[...]
         4. Relative Address:
-           - For each contact, set "address" to the exact physical/office/billing address that belongs specifically to THAT company/person in the document. Do not mix Seller's address with Buyer's address.
+           - For each contact, set "address" to the exact physical/office/billing address that belongs specifically to THAT company/person in the document. Do not mix Seller's address with Buyer'[...]
         5. Emails:
            - Extract all valid email addresses belonging to each contact.
         6. Output valid JSON ONLY matching this exact schema:

@@ -27,9 +27,9 @@ final class GeminiConfigStore: ObservableObject {
         }
     }
 
-    @Published var availableModels: [String] = Self.defaultModels
+    @Published var availableModels: [String]
 
-    static let defaultModels: [String] = [
+    nonisolated static let defaultModels: [String] = [
         "gemini-2.5-flash",
         "gemini-2.0-flash",
         "gemini-2.5-flash-lite",
@@ -60,6 +60,8 @@ final class GeminiConfigStore: ObservableObject {
         } else {
             self.sendImageToGemini = true
         }
+
+        self.availableModels = Self.defaultModels
     }
 
     var trimmedAPIKey: String {
